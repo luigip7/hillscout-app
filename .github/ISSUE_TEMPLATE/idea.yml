@@ -1,0 +1,10 @@
+name: Idea
+description: Something you would like the app to do · Qualcosa che vorresti dall'app
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and when would you use it? · Che cosa vorresti, e quando la useresti?
+      description: This page is public · Questa pagina è pubblica
+    validations:
+      required: true

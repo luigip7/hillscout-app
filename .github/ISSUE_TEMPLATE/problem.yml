@@ -1,0 +1,32 @@
+name: Problem · Problema
+description: Something does not work, or a result makes no sense · Qualcosa non funziona, o un risultato non ha senso
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Leave out your starting point, addresses and names: reports, GPX files and screenshots can show them.
+        **Questa pagina è pubblica.** Lascia fuori il punto di partenza, indirizzi e nomi: rapporti, file GPX e schermate possono mostrarli.
+  - type: input
+    id: version
+    attributes:
+      label: Version of the app · Versione dell'app
+      description: Settings › About · Impostazioni › Informazioni
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version · Telefono e versione di Android
+  - type: textarea
+    id: what
+    attributes:
+      label: What you did, what you expected, what happened · Che cosa hai fatto, che cosa ti aspettavi, che cosa è successo
+    validations:
+      required: true
+  - type: checkboxes
+    id: personal
+    attributes:
+      label: Personal data · Dati personali
+      options:
+        - label: I have removed my starting point and other personal data · Ho tolto il punto di partenza e gli altri dati personali
+          required: true
