@@ -2,7 +2,7 @@
 
 [🇬🇧 English](PRIVACY.md) · 🇮🇹 Italiano
 
-HillScout, versione 1.43.2. Ultimo aggiornamento: 31/12/2026.
+HillScout, versione 1.44.0. Ultimo aggiornamento: 01/01/2027.
 
 **In breve:** l'app non ha account, pubblicità, analisi d'uso né server propri. L'autore non riceve nessun dato. Per funzionare, l'app chiede mappe, strade e quote a servizi pubblici di altri, che vedono il tuo indirizzo IP e la zona che stai guardando.
 
@@ -10,7 +10,8 @@ HillScout, versione 1.43.2. Ultimo aggiornamento: 31/12/2026.
 
 | Servizio | Quando | Che cosa riceve |
 |---|---|---|
-| Server Overpass pubblici (dati OpenStreetMap): `overpass.private.coffee`, `ovp.dresel.systems` e, se non rispondono, `overpass-api.de`. **Solo nell'edizione su invito** ("HillScout Atlas") | Durante una ricerca, per le zone non ancora in cache | Il riquadro di coordinate di ogni zona e il tipo di strade e luoghi richiesti. Non la partenza esatta |
+| GitHub (`github.com` e i suoi indirizzi di download), dove stanno le strade già pronte. **Solo nell'edizione su invito** | L'elenco dei file al più una volta al giorno, quando prepari una ricerca o mostri il livello "Strade già pronte"; i file durante una ricerca, per le zone non ancora in cache | Per l'elenco, niente sulla zona. Durante una ricerca, quali riquadri del file si leggono, cioè la zona. Non la partenza esatta |
+| Server Overpass pubblici (dati OpenStreetMap): `overpass.private.coffee`, `ovp.dresel.systems` e, se non rispondono, `overpass-api.de`. **Solo nell'edizione su invito** ("HillScout Atlas") | Durante una ricerca, per le zone che non sono né in cache né nei file già pronti, e quando chiedi di aggiornare le strade | Il riquadro di coordinate di ogni zona e il tipo di strade e luoghi richiesti. Non la partenza esatta |
 | Un server Overpass scelto da te, se ne indichi uno (*Impostazioni › Server dei dati stradali*) | Al posto di quelli pubblici qui sopra, che non vengono più interrogati | Gli stessi dati |
 | Mapterhorn (`tiles.mapterhorn.com`) oppure, in alternativa, Terrain Tiles su Amazon Web Services | Durante una ricerca; Mapterhorn anche quando si mostra il rilievo | I numeri delle tessere di quota, cioè la zona |
 | OpenFreeMap (`tiles.openfreemap.org`) | Quando la mappa è a schermo | I numeri delle tessere della mappa, cioè la zona mostrata |

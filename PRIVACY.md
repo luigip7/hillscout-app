@@ -2,7 +2,7 @@
 
 🇬🇧 English · [🇮🇹 Italiano](PRIVACY.it.md)
 
-HillScout, version 1.43.2. Last update: 31/12/2026.
+HillScout, version 1.44.0. Last update: 01/01/2027.
 
 **In short:** the app has no account, no advertising, no usage analytics and no server of its own. The author receives no data. To work, the app asks other people's public services for maps, roads and elevations, and those services see your IP address and the area you are looking at.
 
@@ -10,7 +10,8 @@ HillScout, version 1.43.2. Last update: 31/12/2026.
 
 | Service | When | What it receives |
 |---|---|---|
-| Public Overpass servers (OpenStreetMap data): `overpass.private.coffee`, `ovp.dresel.systems` and, if they do not answer, `overpass-api.de`. **Only in the edition by invitation** ("HillScout Atlas") | During a search, for the areas not already in the cache | The box of coordinates of each area, and the kind of roads and places wanted. Not the exact start |
+| GitHub (`github.com` and its download addresses), where the ready-made roads are. **Only in the edition by invitation** | The list of the files at most once a day, when you prepare a search or show the layer "Ready-made roads"; the files during a search, for the areas not already in the cache | For the list, nothing about the area. During a search, which tiles of the file are read, that is the area. Not the exact start |
+| Public Overpass servers (OpenStreetMap data): `overpass.private.coffee`, `ovp.dresel.systems` and, if they do not answer, `overpass-api.de`. **Only in the edition by invitation** ("HillScout Atlas") | During a search, for the areas neither in the cache nor in the ready-made files, and when you ask to update the roads | The box of coordinates of each area, and the kind of roads and places wanted. Not the exact start |
 | An Overpass server of your choice, if you set one (*Settings › Road data server*) | In place of the public ones above, which are no longer asked | The same data |
 | Mapterhorn (`tiles.mapterhorn.com`) or, as an alternative, Terrain Tiles on Amazon Web Services | During a search; Mapterhorn also when the relief is shown | The numbers of the elevation tiles, that is the area |
 | OpenFreeMap (`tiles.openfreemap.org`) | When the map is on screen | The numbers of the map tiles, that is the area shown |
