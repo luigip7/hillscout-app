@@ -113,6 +113,38 @@ def geometry(xs, ys, tile=None):
     return "[" + ",".join(f'{{"lat":{deg(y)},"lon":{deg(x)}}}' if q else "null" for x, y, q in zip(xs, ys, keep)) + "]"
 
 
+# ---- the order of Overpass ("qt"): by square of a quadtree, then by id. Among routes that are worth the same the app keeps the first it meets,
+# so another order gives other results, just as good but impossible to compare. The rules are those of its index_computations.h.
+def spread(v):
+    """The 16 bits of v on the even places."""
+    for shift, mask in ((8, 0x00ff00ff), (4, 0x0f0f0f0f), (2, 0x33333333), (1, 0x55555555)): v = (v | v << shift) & mask
+    return v
+
+
+def row_col(x, y): return (y + 910_000_000) >> 16, ((x & 0xffffffff) >> 16) ^ 0x8000
+
+
+def square(l):
+    """The square that holds the ranges (row from, to, column from, to): its number, with a flag for the size, and the range it covers itself."""
+    a, b, c, d = min(t[0] for t in l), max(t[1] for t in l), min(t[2] for t in l), max(t[3] for t in l)
+    if a == b and c == d: return spread(a) << 1 | spread(c), (a, b, c, d)
+    for k in range(7):
+        half = ~((1 << (2 * k + 1)) - 1)
+        if (b & half) - (a & half) < 4 << 2 * k and (d & half) - (c & half) < 4 << 2 * k:
+            a &= half; c &= half; size = (4 << 2 * k) - 1
+            return (spread(a) << 1 | spread(c)) | 0x80000000 | 1 << k, (a, a + size, c, c + size)
+    return 0x80000080, (0, 0x7fff, 0, 0xffff)
+
+
+def line_square(xs, ys):
+    (a, c), (b, d) = row_col(min(xs), min(ys)), row_col(max(xs), max(ys))
+    return square([(a, b, c, d)])
+
+
+def rank(kind, number, ident): return b"%d%08x%d%012x" % (kind, number & 0x7fffffff, number >> 31, ident)          # as long for all: it is cut off afterwards
+RANK = 1 + 8 + 1 + 12
+
+
 dumps = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"))
 
 
@@ -130,6 +162,7 @@ class Spill:
     def read(self, tile, what):
         p = self.path(tile, what)
         return open(p, "rb").read() if os.path.exists(p) else b""
+    def sorted(self, tile, what): return b"".join(l[RANK:] for l in sorted(self.read(tile, what).splitlines(True)))
 
 
 def read_poly(path):
@@ -180,22 +213,22 @@ def main(extract, poly, name, out):
     say(f"{len(rels)} relations")
 
     spill = Spill(work)
-    def put(tiles, what, text):
-        data = text.encode() + b",\n"
+    def put(tiles, what, order, text):
+        data = order + text.encode() + b",\n"
         for c in tiles:
             if c in wanted: spill.add(c, what, data)
     signals = {}; member_nodes = {}
     for o in osmium.FileProcessor(small, osmium.osm.NODE).with_filter(osmium.filter.EmptyTagFilter()):
-        t = dict(o.tags); y, x = round(o.location.lat * 1e7), round(o.location.lon * 1e7)
+        t = dict(o.tags); y, x = round(o.location.lat * 1e7), round(o.location.lon * 1e7); order = rank(0, line_square([x], [y])[0], o.id)
         if t.get("highway") == "traffic_signals": signals[o.id] = dumps({"type": "node", "id": o.id, "tags": t})
         for yes, what in ((is_place(t, True), "places"), (is_lake(t), "lakes"), (is_point(t, True), "points")):
-            if yes: put([(i, j) for i in near(y, LAT) for j in near(x, LON)], what, f'{{"type":"node","id":{o.id},"lat":{deg(y)},"lon":{deg(x)},"tags":{dumps(t)}}}')
+            if yes: put([(i, j) for i in near(y, LAT) for j in near(x, LON)], what, order, f'{{"type":"node","id":{o.id},"lat":{deg(y)},"lon":{deg(x)},"tags":{dumps(t)}}}')
     if node_ids:
         for o in osmium.FileProcessor(small, osmium.osm.NODE).with_filter(osmium.filter.IdFilter(node_ids)):
             member_nodes[o.id] = (round(o.location.lon * 1e7), round(o.location.lat * 1e7))
     say(f"{len(signals)} traffic lights, {len(member_nodes)} nodes of relations")
 
-    way_tiles = {}; way_shape = {}; n_roads = 0
+    way_tiles = {}; way_covers = {}; way_shape = {}; n_roads = 0
     for o in osmium.FileProcessor(small, osmium.osm.NODE | osmium.osm.WAY).with_locations().with_filter(osmium.filter.EntityFilter(osmium.osm.WAY)):
         t = dict(o.tags); ids = []; xs = []; ys = []
         for p in o.nodes:
@@ -203,25 +236,25 @@ def main(extract, poly, name, out):
         if not ids: continue
         road = t.get("highway") in ROADS; place = is_place(t, False); point = is_point(t, False); lake = is_lake(t); water = is_water(t, True); member = o.id in way_ids
         if not (road or place or point or lake or water or member): continue
-        tiles = tiles_of(xs, ys)
-        if member: way_tiles[o.id] = tiles
+        tiles = tiles_of(xs, ys); number, covers = line_square(xs, ys); order = rank(1, number, o.id)
+        if member: way_tiles[o.id] = tiles; way_covers[o.id] = covers
         if o.id in shapes: way_shape[o.id] = (xs, ys)
         here = tiles & wanted
         if not here: continue
         if road:
             n_roads += 1
-            put(here, "ways", f'{{"type":"way","id":{o.id},"nodes":{dumps([p.ref for p in o.nodes])},"tags":{dumps(t)}}}')
+            put(here, "ways", order, f'{{"type":"way","id":{o.id},"nodes":{dumps([p.ref for p in o.nodes])},"tags":{dumps(t)}}}')
             points = np.empty(len(ids), dtype=[("id", "<i8"), ("x", "<i4"), ("y", "<i4")]); points["id"], points["x"], points["y"] = ids, xs, ys
             for c in here: spill.add(c, "road_nodes", points.tobytes())
         if place or point:
             y, x = (min(ys) + max(ys)) // 2, (min(xs) + max(xs)) // 2
             for yes, what in ((place, "places"), (point, "points")):
-                if yes: put(here, what, f'{{"type":"way","id":{o.id},"center":{{"lat":{deg(y)},"lon":{deg(x)}}},"tags":{dumps(t)}}}')
+                if yes: put(here, what, order, f'{{"type":"way","id":{o.id},"center":{{"lat":{deg(y)},"lon":{deg(x)}}},"tags":{dumps(t)}}}')
         for yes, what in ((lake, "lakes"), (water, "water")):
             if yes:
-                for c in here: put([c], what, f'{{"type":"way","id":{o.id},"geometry":{geometry(xs, ys, c)},"tags":{dumps(t)}}}')
+                for c in here: put([c], what, order, f'{{"type":"way","id":{o.id},"geometry":{geometry(xs, ys, c)},"tags":{dumps(t)}}}')
         if o.id in trail_ways:       # the whole line, as Overpass gives it
-            put(here, "trail_ways", f'{{"type":"way","id":{o.id},"geometry":{geometry(xs, ys)}}}')
+            put(here, "trail_ways", order, f'{{"type":"way","id":{o.id},"geometry":{geometry(xs, ys)}}}')
     say(f"{n_roads} roads")
 
     for rid, kinds, t, m in rels:
@@ -231,18 +264,22 @@ def main(extract, poly, name, out):
             elif kind == "n" and ref in member_nodes: x, y = member_nodes[ref]; tiles |= {(i, j) for i in near(y, LAT) for j in near(x, LON)}
         here = tiles & wanted
         if not here: continue
+        covers = [way_covers[ref] for kind, ref, _ in m if kind == "w" and ref in way_covers]
+        for kind, ref, _ in m:
+            if kind == "n" and ref in member_nodes: a, b = row_col(*member_nodes[ref]); covers.append((a, a, b, b))
+        order = rank(2, square(covers)[0], rid)
         full = {"w": "way", "n": "node", "r": "relation"}
         for what in kinds & {"restrictions", "trails"}:
-            put(here, what, dumps({"type": "relation", "id": rid, "members": [{"type": full[k], "ref": r, "role": role} for k, r, role in m], "tags": t}))
+            put(here, what, order, dumps({"type": "relation", "id": rid, "members": [{"type": full[k], "ref": r, "role": role} for k, r, role in m], "tags": t}))
         if kinds & {"places", "points"}:
             l = [way_shape[r] for k, r, _ in m if k == "w" and r in way_shape] + [([member_nodes[r][0]], [member_nodes[r][1]]) for k, r, _ in m if k == "n" and r in member_nodes]
             x = (min(min(a) for a, _ in l) + max(max(a) for a, _ in l)) // 2; y = (min(min(b) for _, b in l) + max(max(b) for _, b in l)) // 2
-            for what in kinds & {"places", "points"}: put(here, what, f'{{"type":"relation","id":{rid},"center":{{"lat":{deg(y)},"lon":{deg(x)}}},"tags":{dumps(t)}}}')
+            for what in kinds & {"places", "points"}: put(here, what, order, f'{{"type":"relation","id":{rid},"center":{{"lat":{deg(y)},"lon":{deg(x)}}},"tags":{dumps(t)}}}')
         for what in kinds & {"lakes", "water"}:
             for c in here:
                 inner = ",".join(f'{{"type":"way","ref":{r},"role":{dumps(role)},"geometry":{geometry(*way_shape[r], c)}}}'
                     for k, r, role in m if k == "w" and r in way_shape and c in way_tiles[r])
-                put([c], what, f'{{"type":"relation","id":{rid},"members":[{inner}],"tags":{dumps(t)}}}')
+                put([c], what, order, f'{{"type":"relation","id":{rid},"members":[{inner}],"tags":{dumps(t)}}}')
     spill.flush(); say("relations written")
 
     # ---- the files
@@ -251,10 +288,12 @@ def main(extract, poly, name, out):
     with open(os.path.join(out, name + ".bin"), "wb") as f:
         for c in sorted(wanted):
             points = np.unique(np.frombuffer(spill.read(c, "road_nodes"), dtype=[("id", "<i8"), ("x", "<i4"), ("y", "<i4")]))
+            number = spread((points["y"].astype("<i8") + 910_000_000) >> 16) << 1 | spread((points["x"].astype("<i8") & 0xffffffff) >> 16 ^ 0x8000)
+            points = points[np.lexsort((points["id"], number))]
             nodes = b"".join(f'{{"type":"node","id":{i},"lat":{deg(y)},"lon":{deg(x)}}},\n'.encode() for i, x, y in points.tolist())
             lit = b"".join(signals[i].encode() + b",\n" for i in points["id"].tolist() if i in signals)
-            texts = (nodes + lit + spill.read(c, "ways"), spill.read(c, "places") + spill.read(c, "lakes"), spill.read(c, "restrictions"),
-                spill.read(c, "trails") + spill.read(c, "trail_ways"), spill.read(c, "water"), spill.read(c, "points"))
+            texts = (nodes + lit + spill.sorted(c, "ways"), spill.sorted(c, "places") + spill.sorted(c, "lakes"), spill.sorted(c, "restrictions"),
+                spill.sorted(c, "trails") + spill.sorted(c, "trail_ways"), spill.sorted(c, "water"), spill.sorted(c, "points"))
             l = [packed(x) for x in texts]
             for what, x in zip(PARTS, l): f.write(x); total[what] += len(x)
             index[f"{c[0]}_{c[1]}"] = [at, *map(len, l)]; at += sum(map(len, l))
