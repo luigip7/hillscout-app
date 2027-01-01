@@ -23,7 +23,7 @@ If you have a copy, please do not pass it on. If you know someone who is interes
 
 ## Road files
 
-[`roads/`](roads/README.md) holds a program that prepares the roads of a whole area in advance, so that one day the app can do without those servers. It is a trial: the app does not use its files yet.
+[`roads/`](roads/README.md) holds a program that prepares the roads of a whole area in advance, so that the app can do without those servers where the files are available. The app reads them from version 1.44.0.
 
 ## Before going out
 

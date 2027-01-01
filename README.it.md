@@ -23,7 +23,7 @@ Se hai una copia, per favore non passarla ad altri. Se conosci qualcuno interess
 
 ## File delle strade
 
-[`roads/`](roads/README.it.md) contiene un programma che prepara in anticipo le strade di un'area intera, così che un giorno l'app possa fare a meno di quei server. È una prova: l'app non usa ancora i suoi file.
+[`roads/`](roads/README.it.md) contiene un programma che prepara in anticipo le strade di un'area intera, così che l'app possa fare a meno di quei server dove i file ci sono. L'app li legge dalla versione 1.44.0.
 
 ## Prima di uscire
 
