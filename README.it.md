@@ -4,7 +4,7 @@
 
 Un'app Android che trova salite, ripetute e percorsi su strade e sentieri attorno a un punto, per chi corre, cammina o va in bici. È gratuita, senza pubblicità e senza account. I calcoli si fanno sul telefono.
 
-**Per ora l'app è solo su invito**, con il nome "HillScout Atlas". Questo repository contiene la sua [informativa sulla privacy](PRIVACY.it.md) e le segnalazioni di problemi. Non c'è ancora un APK da scaricare né il codice sorgente: un'edizione pubblica, con il codice aperto, è prevista ma non certa, e non ha una data.
+**Per ora l'app è solo su invito**, con il nome "HillScout Atlas". Questo repository contiene la sua [informativa sulla privacy](PRIVACY.it.md) e le segnalazioni di problemi. Non c'è ancora un APK da scaricare né il codice sorgente dell'app: un'edizione pubblica, con il codice aperto, è prevista ma non certa, e non ha una data.
 
 ## Perché su invito
 
@@ -20,6 +20,10 @@ Se hai una copia, per favore non passarla ad altri. Se conosci qualcuno interess
 - **Lascia fuori il tuo punto di partenza.** Diagnosi, rapporti di chiusura, file GPX e schermate possono mostrarlo: ripeti la ricerca da un altro posto, o togli le coordinate.
 - Un sentiero che manca o con la difficoltà sbagliata dipende quasi sempre dai dati della mappa: si può correggere su [OpenStreetMap](https://www.openstreetmap.org/).
 - Le falle di sicurezza non si segnalano in pubblico: vedi [Sicurezza](SECURITY.it.md).
+
+## File delle strade
+
+[`roads/`](roads/README.it.md) contiene un programma che prepara in anticipo le strade di un'area intera, così che un giorno l'app possa fare a meno di quei server. È una prova: l'app non usa ancora i suoi file.
 
 ## Prima di uscire
 

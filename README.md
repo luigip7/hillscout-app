@@ -4,7 +4,7 @@
 
 An Android app that finds climbs, hill repeats and routes on roads and trails around a point, for running, hiking and cycling. It is free, without advertising and without an account. The calculations are done on the phone.
 
-**For now the app is by invitation only**, under the name "HillScout Atlas". This repository holds its [privacy policy](PRIVACY.md) and the reports of problems. There is no APK to download and no source code yet: a public edition, with open code, is planned but not certain, and has no date.
+**For now the app is by invitation only**, under the name "HillScout Atlas". This repository holds its [privacy policy](PRIVACY.md) and the reports of problems. There is no APK to download and the source code of the app is not here yet: a public edition, with open code, is planned but not certain, and has no date.
 
 ## Why by invitation
 
@@ -20,6 +20,10 @@ If you have a copy, please do not pass it on. If you know someone who is interes
 - **Leave out your starting point.** Diagnoses, crash reports, GPX files and screenshots can show it: repeat the search from another place, or remove the coordinates.
 - A trail that is missing or has the wrong difficulty is almost always a matter of the map data: it can be corrected on [OpenStreetMap](https://www.openstreetmap.org/).
 - Security flaws are not reported in a public issue: see [Security](SECURITY.md).
+
+## Road files
+
+[`roads/`](roads/README.md) holds a program that prepares the roads of a whole area in advance, so that one day the app can do without those servers. It is a trial: the app does not use its files yet.
 
 ## Before going out
 
